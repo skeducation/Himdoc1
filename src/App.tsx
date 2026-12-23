@@ -73,14 +73,13 @@ import {
   triggerPreparedFileDownload,
   saveVideoFileToDeviceGallery,
   canUseNativeGalleryShare,
-  GB_IMMUTABLE_BRAND,
 } from './lib/dishaApi';
 import { VideoPlayerView, PdfViewerView } from './components/VideoModalAndPdfViewer';
 import { DishaLoginGateModal } from './components/DishaLoginGateModal';
 
 const LOGO_URL = '/gb-study-logo.png';
 const FALLBACK_IMAGE = '/gb-study-logo.png';
-const TELEGRAM_URL = 'https://t.me/GBFreestudy';
+const TELEGRAM_URL = 'https://t.me/HIMAPPS';
 
 type ViewState =
   | { type: 'study_dashboard' }
@@ -231,17 +230,7 @@ export function App() {
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [showTelegramModal, setShowTelegramModal] = useState(true);
   const [showBatchSelectorModal, setShowBatchSelectorModal] = useState(false);
-  const [cfStage, setCfStage] = useState<'verifying' | 'success' | 'bot_blocked' | 'passed'>('verifying');
-  const [cfRayId] = useState<string>(() => {
-    const hex = '0123456789abcdef';
-    let out = '';
-    for (let i = 0; i < 16; i++) {
-      out += hex[Math.floor(Math.random() * 16)];
-    }
-    return out;
-  });
 
   const [view, setView] = useState<ViewState>({ type: 'home' });
   const [batches, setBatches] = useState<BatchItem[]>([]);
@@ -1250,55 +1239,6 @@ export function App() {
   );
 
 
-  useEffect(() => {
-    let cancelled = false;
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
-    const isHeadlessBot =
-      (typeof navigator !== 'undefined' && (navigator as any).webdriver === true) ||
-      /HeadlessChrome|PhantomJS|Playwright|Selenium|Cypress|python-requests|curl\//i.test(ua);
-
-    if (isHeadlessBot) {
-      setCfStage('bot_blocked');
-      return;
-    }
-
-    fetch('/api/public/cf-challenge', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        brand: GB_IMMUTABLE_BRAND,
-        webdriver: Boolean(typeof navigator !== 'undefined' && (navigator as any).webdriver),
-        rayId: cfRayId,
-        ts: Date.now(),
-      }),
-    })
-      .then((r) => r.json())
-      .then((data) => {
-        if (!cancelled && data?.clearanceToken) {
-          try {
-            sessionStorage.setItem('gb_cf_clearance', data.clearanceToken);
-          } catch {
-            // ignore storage errors
-          }
-        }
-      })
-      .catch(() => {});
-
-    const t1 = window.setTimeout(() => {
-      if (!cancelled) setCfStage('success');
-    }, 1450);
-
-    const t2 = window.setTimeout(() => {
-      if (!cancelled) setCfStage('passed');
-    }, 1850);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-    };
-  }, [cfRayId]);
-
   // Branding/domain lock removed; normal app flow continues.
 
   // Fullscreen PDF Viewer if opened
@@ -1420,7 +1360,7 @@ export function App() {
                 data-gb-brand="1"
                 className="rounded-md bg-slate-900/90 px-2 py-0.5 text-[10px] font-bold text-amber-400 border border-amber-400/20"
               >
-                GB STUDY
+                HIM DOC
               </span>
             </div>
           </div>
@@ -1501,7 +1441,7 @@ export function App() {
           <div className="w-10 h-10 rounded-full overflow-hidden border border-slate-200 dark:border-gray-700 shrink-0">
             <img
               src={LOGO_URL}
-              alt="GB STUDY"
+              alt="HIM DOC"
               className="w-full h-full object-cover"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = FALLBACK_IMAGE;
@@ -1509,7 +1449,7 @@ export function App() {
             />
           </div>
           <span data-gb-brand="1" className="font-semibold text-slate-900 dark:text-white">
-            GB STUDY
+            HIM DOC
           </span>
           <GraduationCap className="h-5 w-5 text-[#5a4bda] ml-auto shrink-0" />
         </div>
@@ -1674,7 +1614,7 @@ export function App() {
               <span>Switch Disha Account</span>
             </button>
             <p className="text-[11px] text-gray-400">
-              Powered by <span data-gb-brand="1" className="text-red-600 font-bold underline">GB STUDY</span>
+              Powered by <span data-gb-brand="1" className="text-red-600 font-bold underline">HIM DOC</span>
             </p>
           </div>
         </nav>
@@ -1734,12 +1674,6 @@ export function App() {
               target="_blank"
               rel="noopener noreferrer"
               data-gb-telegram="1"
-              onClick={(e) => {
-                if (!showTelegramModal) {
-                  e.preventDefault();
-                  setShowTelegramModal(true);
-                }
-              }}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#0088cc]/10 dark:bg-[#0088cc]/20 border border-[#0088cc]/30 text-xs font-semibold text-[#0088cc] dark:text-sky-400 hover:bg-[#0088cc] hover:text-white transition-colors"
             >
               <Send className="w-3.5 h-3.5" />
@@ -2003,7 +1937,7 @@ export function App() {
                 <span className="text-xs text-gray-500 dark:text-gray-400">
                   Powered by{' '}
                   <span data-gb-brand="1" className="font-bold text-red-600 underline">
-                    GB STUDY
+                    HIM DOC
                   </span>
                 </span>
               </div>
@@ -2127,7 +2061,7 @@ export function App() {
                     <p className="text-xs text-gray-400">
                       Powered by{' '}
                       <span data-gb-brand="1" className="text-red-600 font-bold underline">
-                        GB STUDY
+                        HIM DOC
                       </span>
                     </p>
                   </div>
@@ -2436,7 +2370,7 @@ export function App() {
                         <p className="text-xs text-gray-500">Batch Name</p>
                         <p className="text-sm font-bold">{view.batch.name}</p>
                         <p className="text-xs text-green-600 dark:text-green-400 font-semibold">
-                          100% Free For Students • Unlocked by <span data-gb-brand="1">GB STUDY</span>
+                          100% Free For Students • Unlocked by <span data-gb-brand="1">HIM DOC</span>
                         </p>
                       </div>
                       <div className="rounded-xl border border-slate-200 dark:border-gray-700 p-4 space-y-2">
@@ -2789,7 +2723,7 @@ export function App() {
                                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
                                               <span>{lec.published || '2026'}</span>
                                               <span data-gb-brand="1" className="font-semibold text-[#5a4bda] dark:text-[#29ff94]">
-                                                GB STUDY
+                                                HIM DOC
                                               </span>
                                             </div>
                                           </div>
@@ -3648,7 +3582,7 @@ export function App() {
                     className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-green-400 hover:bg-green-500 h-10 px-4 py-2 text-sm font-medium text-white"
                   >
                     <Send className="h-4 w-4" />
-                    <span>Join @GBFreestudy</span>
+                    <span>Join @HIMAPPS</span>
                     <ExternalLink className="ml-auto h-4 w-4 opacity-70" />
                   </a>
                 </div>
@@ -3685,13 +3619,13 @@ export function App() {
                     <div className="space-y-2">
                       <h3 className="font-medium">About the Project</h3>
                       <p className="text-sm text-gray-500 dark:text-gray-400">
-                        <span data-gb-brand="1" className="font-semibold">GB STUDY</span> is built and maintained with a focus on speed, simplicity, and accessibility for students.
+                        <span data-gb-brand="1" className="font-semibold">HIM DOC</span> is built and maintained with a focus on speed, simplicity, and accessibility for students.
                       </p>
                       <div className="pt-2">
                         <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 dark:bg-gray-800 px-3 py-1 text-xs font-medium">
                           <span>Powered by</span>
                           <span data-gb-brand="1" className="font-bold text-[#5a4bda] dark:text-[#29ff94]">
-                            GB STUDY
+                            HIM DOC
                           </span>
                         </div>
                       </div>
@@ -3790,7 +3724,7 @@ export function App() {
               <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <p className="text-xs text-emerald-800 dark:text-emerald-200 leading-relaxed">
-                  All 25 batches are unlocked with your Disha login on <strong data-gb-brand="1">GB STUDY</strong>. You can switch accounts or logout below.
+                  All 25 batches are unlocked with your Disha login on <strong data-gb-brand="1">HIM DOC</strong>. You can switch accounts or logout below.
                 </p>
               </div>
 
@@ -3916,226 +3850,7 @@ export function App() {
         />
       )}
 
-      {/* Cryptographically Locked Official Telegram Popup Modal (https://t.me/GBFreestudy) */}
-      <div
-        data-gb-telegram-popup="1"
-        className={`fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300 ${
-          showTelegramModal ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-      >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md rounded-3xl bg-white dark:bg-gray-900 border border-sky-500/30 dark:border-sky-400/30 overflow-hidden shadow-[0_20px_60px_rgba(0,136,204,0.35)] relative"
-        >
-          {/* Top Gradient Banner */}
-          <div className="relative bg-gradient-to-br from-[#0088cc] via-[#1c9cea] to-[#5a4bda] px-6 pt-7 pb-6 text-white text-center overflow-hidden">
-            <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none" />
-            <div className="absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-amber-400/20 blur-xl pointer-events-none" />
-
-            <button
-              onClick={() => setShowTelegramModal(false)}
-              aria-label="Close popup"
-              className="absolute top-3.5 right-3.5 p-1.5 rounded-full bg-black/20 hover:bg-black/35 text-white/90 cursor-pointer transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="relative mx-auto w-20 h-20 mb-3">
-              <img
-                src={LOGO_URL}
-                alt="GB STUDY"
-                className="w-20 h-20 rounded-2xl object-cover border-2 border-amber-400 shadow-lg mx-auto"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = FALLBACK_IMAGE;
-                }}
-              />
-              <span className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-[#0088cc] border-2 border-white flex items-center justify-center shadow-md">
-                <svg className="w-4 h-4 fill-white" viewBox="0 0 24 24">
-                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-                </svg>
-              </span>
-            </div>
-
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider mb-1.5 shadow-xs">
-              <span data-gb-brand="1">GB STUDY</span> • OFFICIAL CHANNEL
-            </div>
-
-            <h3 className="text-xl font-extrabold text-white tracking-tight">
-              Join Official Telegram Family
-            </h3>
-            <p className="text-xs text-sky-100 mt-1 font-medium">
-              @GBFreestudy • 100% Free Classes, Notes &amp; Exam Updates
-            </p>
-          </div>
-
-          {/* Popup Body */}
-          <div className="p-5 sm:p-6 space-y-4">
-            <div className="space-y-2.5 text-left">
-              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-sky-50/80 dark:bg-gray-800/80 border border-sky-100 dark:border-gray-700/70">
-                <CheckCircle2 className="w-4 h-4 text-[#0088cc] dark:text-sky-400 shrink-0" />
-                <span className="text-xs font-semibold">
-                  सभी Live और Recorded Lectures की तुरंत अपडेट
-                </span>
-              </div>
-              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-sky-50/80 dark:bg-gray-800/80 border border-sky-100 dark:border-gray-700/70">
-                <CheckCircle2 className="w-4 h-4 text-[#0088cc] dark:text-sky-400 shrink-0" />
-                <span className="text-xs font-semibold">
-                  फ्री Board PDF Notes, DPPs और VVI Guess Questions
-                </span>
-              </div>
-              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-sky-50/80 dark:bg-gray-800/80 border border-sky-100 dark:border-gray-700/70">
-                <CheckCircle2 className="w-4 h-4 text-[#0088cc] dark:text-sky-400 shrink-0" />
-                <span className="text-xs font-semibold">
-                  सभी नए बैच और टेस्ट सीरीज़ 100% बिल्कुल मुफ्त
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-2.5 pt-1">
-              <a
-                href="https://t.me/GBFreestudy"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-gb-telegram="1"
-                onClick={() => setShowTelegramModal(false)}
-                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#0088cc] via-[#1d9bf0] to-[#0077b5] hover:opacity-95 text-white font-extrabold text-sm flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(0,136,204,0.4)] transition-all active:scale-[0.99]"
-              >
-                <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
-                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-                </svg>
-                <span>Join Telegram (@GBFreestudy)</span>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => setShowTelegramModal(false)}
-                className="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-gray-800 hover:bg-slate-200 dark:hover:bg-gray-700 text-xs font-bold text-gray-600 dark:text-gray-300 cursor-pointer transition-colors"
-              >
-                Already Joined • Continue to Batches
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Cryptographically Locked Cloudflare Anti-Bot Security Verification Gate */}
-      <div
-        data-gb-cf-gate="1"
-        className={`fixed inset-0 z-[100] bg-white text-[#313131] flex flex-col justify-between select-none transition-opacity duration-300 ${
-          cfStage === 'passed' ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        <div className="w-full max-w-[560px] mx-auto px-6 pt-24 sm:pt-32">
-          <div className="flex items-center gap-4">
-            <img
-              src={LOGO_URL}
-              alt="GB STUDY"
-              className="w-12 h-12 sm:w-13 sm:h-13 object-cover rounded-xs border border-gray-200 shrink-0 shadow-2xs"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = FALLBACK_IMAGE;
-              }}
-            />
-            <span
-              data-gb-brand="1"
-              className="text-[32px] sm:text-[38px] font-bold tracking-tight text-[#313131] leading-none"
-            >
-              GB STUDY
-            </span>
-          </div>
-
-          <h1 className="text-[24px] sm:text-[28px] font-bold text-[#313131] leading-[1.28] mt-7">
-            Performing security verification
-          </h1>
-
-          <p className="text-[15px] sm:text-[16px] text-[#313131] leading-[1.55] mt-3.5">
-            This website uses a security service to protect against malicious bots. This page is
-            displayed while the website verifies you are not a bot.
-          </p>
-
-          <div className="mt-8 w-full max-w-[308px] min-h-[66px] bg-[#fafafa] border border-[#e0e0e0] rounded-[3px] px-4 py-3 flex items-center justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center gap-3.5">
-              {cfStage === 'verifying' && (
-                <>
-                  <svg
-                    className="w-7 h-7 animate-spin shrink-0"
-                    viewBox="0 0 36 36"
-                    fill="none"
-                  >
-                    <circle cx="18" cy="4" r="2.2" fill="#198754" fillOpacity="1" />
-                    <circle cx="27" cy="6.8" r="2.2" fill="#198754" fillOpacity="0.88" />
-                    <circle cx="32" cy="14.5" r="2.2" fill="#198754" fillOpacity="0.76" />
-                    <circle cx="31" cy="23.5" r="2.2" fill="#198754" fillOpacity="0.64" />
-                    <circle cx="24.5" cy="30.5" r="2.2" fill="#198754" fillOpacity="0.52" />
-                    <circle cx="15.5" cy="32" r="2.2" fill="#198754" fillOpacity="0.4" />
-                    <circle cx="7.5" cy="27.5" r="2.2" fill="#198754" fillOpacity="0.3" />
-                    <circle cx="4" cy="19" r="2.2" fill="#198754" fillOpacity="0.2" />
-                    <circle cx="8" cy="9.5" r="2.2" fill="#198754" fillOpacity="0.12" />
-                  </svg>
-                  <span className="text-[14px] font-normal text-[#313131]">Verifying...</span>
-                </>
-              )}
-
-              {cfStage === 'success' && (
-                <>
-                  <div className="w-7 h-7 rounded-full bg-[#198754] flex items-center justify-center shrink-0">
-                    <svg className="w-4 h-4 text-white" viewBox="0 0 20 20" fill="currentColor">
-                      <path
-                        fillRule="evenodd"
-                        d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </div>
-                  <span className="text-[14px] font-medium text-[#313131]">Success!</span>
-                </>
-              )}
-
-              {cfStage === 'bot_blocked' && (
-                <>
-                  <div className="w-7 h-7 rounded-full bg-red-600 flex items-center justify-center shrink-0 text-white font-bold text-xs">
-                    !
-                  </div>
-                  <span className="text-[13px] font-semibold text-red-600">
-                    Automated Bot Blocked
-                  </span>
-                </>
-              )}
-            </div>
-
-            <div className="flex flex-col items-end shrink-0 pl-2">
-              <div className="flex flex-col items-end">
-                <svg className="w-12 h-5" viewBox="0 0 64 26" fill="none">
-                  <path
-                    d="M44.6 19.6H17.2c-3.6 0-6.5-2.9-6.5-6.5 0-3.2 2.3-5.9 5.4-6.4.9-3.8 4.3-6.6 8.4-6.6 4.4 0 8.1 3.3 8.6 7.6.8-.4 1.7-.6 2.7-.6 3.1 0 5.7 2.4 5.9 5.5 3 .4 5.3 2.9 5.3 6 0 .6-.1 1-.4 1z"
-                    fill="#F38020"
-                  />
-                  <path
-                    d="M51.8 19.6h-6.2c.2-.5.3-1.1.3-1.7 0-2.7-2-4.9-4.6-5.2-.4-2.5-2.5-4.4-5.1-4.4-.8 0-1.6.2-2.3.5.7-2.4 2.9-4.1 5.5-4.1 3.2 0 5.8 2.6 5.8 5.8 0 .3 0 .6-.1.9.6-.2 1.2-.3 1.9-.3 2.9 0 5.3 2.4 5.3 5.3 0 1.2-.2 2.3-.5 3.2z"
-                    fill="#FAAE40"
-                  />
-                </svg>
-                <span className="text-[9px] font-black tracking-[0.08em] text-[#222222] leading-none -mt-0.5">
-                  CLOUDFLARE
-                </span>
-              </div>
-              <div className="text-[9px] text-[#555555] flex items-center gap-1 mt-1 leading-none">
-                <span className="underline">Privacy</span>
-                <span>•</span>
-                <span className="underline">Help</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="w-full border-t border-[#ebebeb] py-4 px-6 text-center text-[12px] text-[#666666]">
-          <div>
-            Ray ID: <span className="font-mono text-[#313131]">{cfRayId}</span>
-          </div>
-          <div className="mt-1">
-            Performance &amp; security by <span className="font-semibold text-[#313131]">Cloudflare</span> • Protected for <span data-gb-brand="1" className="font-semibold">GB STUDY</span>
-          </div>
-        </div>
-      </div>
+      {/* Legacy Telegram popup and host-verification gate removed. */}
 
       {/* Floating Recorded Lecture Download & Gallery Save Manager */}
       {Object.keys(activeDownloadTasks).length > 0 && (
