@@ -74,7 +74,6 @@ import {
   saveVideoFileToDeviceGallery,
   canUseNativeGalleryShare,
   GB_IMMUTABLE_BRAND,
-  GB_IMMUTABLE_TELEGRAM_URL,
 } from './lib/dishaApi';
 import { VideoPlayerView, PdfViewerView } from './components/VideoModalAndPdfViewer';
 import { DishaLoginGateModal } from './components/DishaLoginGateModal';
