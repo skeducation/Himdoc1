@@ -1263,7 +1263,6 @@ export function App() {
     p.title.toLowerCase().includes(lectureSearch.toLowerCase().trim())
   );
 
-  const [domBrandTampered, setDomBrandTampered] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -1314,41 +1313,7 @@ export function App() {
     };
   }, [cfRayId]);
 
-  useEffect(() => {
-    if (!isGbBrandAndHostIntact()) {
-      setDomBrandTampered(true);
-    }
-  }, []);
-
-  const isBrandTampered =
-    domBrandTampered ||
-    GB_IMMUTABLE_BRAND !== 'GB STUDY' ||
-    GB_IMMUTABLE_TELEGRAM_URL !== 'https://t.me/GBFreestudy' ||
-    TELEGRAM_URL !== 'https://t.me/GBFreestudy' ||
-    LOGO_URL !== '/gb-study-logo.png' ||
-    FALLBACK_IMAGE !== '/gb-study-logo.png' ||
-    !isGbBrandAndHostIntact();
-
-  if (isBrandTampered) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
-        <div className="max-w-lg w-full bg-slate-900 border border-red-500/40 rounded-2xl p-8 text-center shadow-2xl">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center">
-            <Lock className="w-8 h-8 text-red-400" />
-          </div>
-          <h1 className="text-xl font-bold text-red-400 mb-3">
-            मैं इस वेबसाइट का नाम, आइकन या टेलीग्राम पॉपअप बदल नहीं सकती
-          </h1>
-          <p className="text-sm text-slate-300 leading-relaxed mb-4">
-            यह वेबसाइट क्रिप्टोग्राफ़िक रूप से <strong>GB STUDY</strong> के मूल नाम, आइकन (SHA-256), आधिकारिक टेलीग्राम पॉपअप (<strong>https://t.me/GBFreestudy</strong>) और आधिकारिक सर्वर से लॉक है। किसी दूसरे नाम या दूसरे Google AI Studio अकाउंट पर क्लोन करना स्थायी रूप से ब्लॉक है।
-          </p>
-          <div className="text-xs text-slate-400 bg-slate-950/80 border border-slate-800 rounded-lg py-2.5 px-4 font-mono">
-            GB STUDY CRYPTOGRAPHIC BRAND &amp; TELEGRAM LOCK ACTIVE
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Branding/domain lock removed; normal app flow continues.
 
   // Fullscreen PDF Viewer if opened
   if (activePdf) {
