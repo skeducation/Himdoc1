@@ -1065,7 +1065,7 @@ app.use((req, res, next) => {
     }
   }
 
-  // 4. Require GB Cryptographic Shield on JSON data endpoints & encrypt responses
+  // Disha login is retained. Remove the old client-side static-signature lock.
   const cleanPathname = req.url.split('?')[0];
   const isProtectedJsonRoute =
     cleanPathname === '/api/disha/batches' ||
@@ -1083,24 +1083,6 @@ app.use((req, res, next) => {
 
   if (isProtectedJsonRoute) {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-
-    const nonce = String(req.headers['x-gb-nonce'] || '').trim();
-    const sig = String(req.headers['x-gb-sig'] || '').trim().toLowerCase();
-    const vaultMode = String(req.headers['x-gb-vault'] || '').trim();
-
-    if (!nonce || nonce.length < 6 || !sig || computeGbShieldSig(cleanPathname, nonce) !== sig) {
-      res.status(403).json({
-        success: false,
-        error: 'Unauthorized API access blocked by GB STUDY Cryptographic Shield.',
-      });
-      return;
-    }
-
-    const rawSlot = Number(req.headers['x-gb-slot']);
-    if (Number.isFinite(rawSlot) && rawSlot >= 1) {
-      (req as any).gbSlot = Math.min(TOTAL_LOAD_SLOTS, Math.max(1, Math.floor(rawSlot)));
-    }
-
     if (cleanPathname !== '/api/disha/login') {
       const reqUid = String(req.headers['x-disha-userid'] || '').trim();
       const reqTok = String(req.headers['x-disha-token'] || '').trim();
@@ -1113,16 +1095,7 @@ app.use((req, res, next) => {
         return;
       }
     }
-
-    if (vaultMode === 'v1') {
-      const origJson = res.json.bind(res);
-      res.json = ((body: any) => {
-        if (body && typeof body === 'object' && !('_gb' in body)) {
-          return origJson(encryptGbEnvelope(body, `${sig}:${nonce}`));
-        }
-        return origJson(body);
-      }) as any;
-    }
+  }
   } else if (req.url.startsWith('/api/disha') || req.url.startsWith('/api/public')) {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   }
