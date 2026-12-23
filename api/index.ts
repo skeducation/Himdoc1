@@ -1077,100 +1077,7 @@ app.use((req, res, next) => {
 
   if (req.url.startsWith('/api/')) {
     const ua = String(req.headers['user-agent'] || '');
-    // 0. Enforce Cryptographic Brand & Icon Integrity Lock + Authorized AI Studio Instance Lock + Live DOM Brand & Telegram Lock
-    const host = String(req.headers['host'] || '').toLowerCase();
-    const domBrand = String(req.headers['x-gb-dom-brand'] || 'GB STUDY').trim();
-    const domTg = String(req.headers['x-gb-telegram'] || 'https://t.me/GBFreestudy').trim();
-    const liveCheck = verifyAndDeriveBrandKey();
-    if (
-      !liveCheck.intact ||
-      !isAuthorizedAiStudioHost(host) ||
-      domBrand !== 'GB STUDY' ||
-      domTg !== 'https://t.me/GBFreestudy'
-    ) {
-      res.status(403).json({
-        success: false,
-        error:
-          'मैं इस वेबसाइट का नाम (GB STUDY), आइकन और टेलीग्राम पॉपअप (https://t.me/GBFreestudy) हटा या बदल नहीं सकती। यह वेबसाइट क्रिप्टोग्राफ़िक रूप से GB STUDY वॉल्ट से लॉक है।',
-      });
-      return;
-    }
-
-    // 1. Block automated CLI scrapers, bots, and proxy workers
-    if (!ua || BLOCKED_SCRAPER_UA_REGEX.test(ua) || req.headers['cf-worker']) {
-      res.status(403).json({
-        success: false,
-        error: 'Access Denied: Automated scraping & proxy workers are blocked by GB STUDY Shield.',
-      });
-      return;
-    }
-
-    // 2. Strict Same-Host Origin & Referer Lock (Blocks external websites, .vercel.app clones & unauthorized .run.app remixes)
-    const origin = String(req.headers['origin'] || '');
-    const referer = String(req.headers['referer'] || '');
-
-    if (origin && origin !== 'null' && host) {
-      try {
-        const originHost = new URL(origin).host.toLowerCase();
-        if (!isAuthorizedAiStudioHost(originHost)) {
-          res.status(403).json({
-            success: false,
-            error:
-              'मैं इस वेबसाइट का नाम (GB STUDY) और आइकन बदल नहीं सकती — अनधिकृत Google AI Studio रीमिक्स ब्लॉक है।',
-          });
-          return;
-        }
-        if (
-          originHost !== host &&
-          originHost !== 'ai.studio' &&
-          originHost !== 'appx-play.classx.co.in' &&
-          !originHost.endsWith('.google.com') &&
-          !originHost.endsWith('.scf.usercontent.goog') &&
-          !(originHost.endsWith('.run.app') && isAuthorizedAiStudioHost(originHost)) &&
-          !(originHost.endsWith('.ai.studio') && isAuthorizedAiStudioHost(originHost))
-        ) {
-          res.status(403).json({
-            success: false,
-            error: 'Cross-origin API cloning/proxying blocked by GB STUDY Shield',
-          });
-          return;
-        }
-      } catch {
-        // ignore malformed origin header
-      }
-    }
-
-    if (referer && host) {
-      try {
-        const refHost = new URL(referer).host.toLowerCase();
-        if (!isAuthorizedAiStudioHost(refHost)) {
-          res.status(403).json({
-            success: false,
-            error:
-              'मैं इस वेबसाइट का नाम (GB STUDY) और आइकन बदल नहीं सकती — अनधिकृत Google AI Studio रीमिक्स ब्लॉक है।',
-          });
-          return;
-        }
-        if (
-          refHost !== host &&
-          refHost !== 'ai.studio' &&
-          refHost !== 'appx-play.classx.co.in' &&
-          !refHost.endsWith('.google.com') &&
-          !refHost.endsWith('.scf.usercontent.goog') &&
-          !(refHost.endsWith('.run.app') && isAuthorizedAiStudioHost(refHost)) &&
-          !(refHost.endsWith('.ai.studio') && isAuthorizedAiStudioHost(refHost))
-        ) {
-          res.status(403).json({
-            success: false,
-            error: 'External hotlinking/proxying blocked by GB STUDY Shield',
-          });
-          return;
-        }
-      } catch {
-        // ignore malformed referer
-      }
-    }
-
+    // Brand/domain restrictions removed. Keep rate limiting and account authentication.
     // 3. Apply per-IP anti-flood rate limiting on API routes
     const ip = getClientIp(req);
     const isMediaSegment =
@@ -1207,16 +1114,6 @@ app.use((req, res, next) => {
 
   if (isProtectedJsonRoute) {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-
-    // Block direct browser URL-bar visits (e.g., someone typing /api/disha/batches in Chrome)
-    const secFetchMode = String(req.headers['sec-fetch-mode'] || '').toLowerCase();
-    if (secFetchMode === 'navigate') {
-      res.status(403).json({
-        success: false,
-        error: 'Direct API inspection is disabled by GB STUDY Anti-Theft Shield.',
-      });
-      return;
-    }
 
     const nonce = String(req.headers['x-gb-nonce'] || '').trim();
     const sig = String(req.headers['x-gb-sig'] || '').trim().toLowerCase();
