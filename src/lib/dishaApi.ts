@@ -18,7 +18,6 @@ function loadBrowserVault() {
     localStorage.removeItem('gb_study_browser_vault_v5');
     localStorage.removeItem('gb_study_browser_vault_v6');
     localStorage.removeItem('gb_study_browser_vault_v7');
-    if (!isGbBrandAndHostIntact()) return;
     const raw = localStorage.getItem(BROWSER_VAULT_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
