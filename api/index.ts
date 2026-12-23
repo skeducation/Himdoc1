@@ -1046,7 +1046,6 @@ app.use((req, res, next) => {
   }
 
   if (req.url.startsWith('/api/')) {
-    const ua = String(req.headers['user-agent'] || '');
     // Brand/domain restrictions removed. Keep rate limiting and account authentication.
     // 3. Apply per-IP anti-flood rate limiting on API routes
     const ip = getClientIp(req);
