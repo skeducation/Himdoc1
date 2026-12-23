@@ -22,41 +22,13 @@ export function getLiveDomBrandToken(): string {
 }
 
 export function isGbBrandAndHostIntact(): boolean {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return true;
-  if (GB_IMMUTABLE_BRAND !== 'GB STUDY') return false;
-  if (GB_IMMUTABLE_TELEGRAM_URL !== 'https://t.me/GBFreestudy') return false;
-
-  const host = (window.location.hostname || '').toLowerCase();
-  // Owner's authorized Cloud Run / AI Studio instances and local dev are always trusted
-  if (
-    host === 'localhost' ||
-    host === '127.0.0.1' ||
-    AUTHORIZED_AISTUDIO_HOST_IDS.some((id) => host.includes(id)) ||
-    host === 'gbdoc1.ai.studio' ||
-    host.startsWith('gbdoc1') ||
-    host === 'gb-study-dishaonlineclasses2.ai.studio' ||
-    host.startsWith('gb-study')
-  ) {
-    return true;
-  }
-
-  // Block unauthorized AI Studio remixes on other .run.app or .ai.studio project IDs
-  if (host.endsWith('.run.app')) {
-    return false;
-  }
-  if (host.endsWith('.ai.studio')) {
-    return false;
-  }
-
+  // No domain, AI Studio project, brand, icon or Telegram lock.
   return true;
 }
 
 function getDerivedGbShieldSecret(): string {
-  if (!isGbBrandAndHostIntact()) {
-    return 'TAMPERED_UNAUTHORIZED_CLONE_INVALID_KEY';
-  }
-  const brandPrefix = GB_IMMUTABLE_BRAND.trim().replace(/\s+/g, '_');
-  return `${brandPrefix}_SHIELD_2026_PRIVATE_VAULT_KEY_99481`;
+  // Retained only for backward-compatible API request signing; it does not bind the app to a host.
+  return 'GB_STUDY_SHIELD_2026_PRIVATE_VAULT_KEY_99481';
 }
 
 const inFlightClientRequests = new Map<string, Promise<any>>();
